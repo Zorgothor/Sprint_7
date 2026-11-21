@@ -10,7 +10,7 @@ from helpers import BASE_URL, create_courier_data
 class TestCreateCourier:
 
     @allure.title("Успешное создание курьера")
-    def test_create_courier_success(self):
+    def test_create_courier_success(self, courier_cleaner):
         courier_data = create_courier_data()
 
         response = requests.post(
@@ -22,23 +22,7 @@ class TestCreateCourier:
         assert response.status_code == 201
         assert response.json() == {"ok": True}
 
-        login_response = requests.post(
-            f"{BASE_URL}/api/v1/courier/login",
-            json={
-                "login": courier_data["login"],
-                "password": courier_data["password"],
-            },
-            timeout=30,
-        )
-
-        assert login_response.status_code == 200
-
-        delete_response = requests.delete(
-            f"{BASE_URL}/api/v1/courier/{login_response.json()['id']}",
-            timeout=30,
-        )
-
-        assert delete_response.status_code == 200
+        courier_cleaner(courier_data)
 
     @allure.title("Создание курьера с занятым логином возвращает ошибку")
     def test_create_duplicate_courier_returns_error(self, registered_courier):
